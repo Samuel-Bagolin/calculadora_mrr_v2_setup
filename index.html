@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verificador Rápido de Bônus - Setup Tecnologia</title>
+
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #1c1e21;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .verifier-container {
+            background-color: #ffffff;
+            padding: 35px 45px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 550px;
+            text-align: center;
+        }
+
+        .logo-container {
+            margin-bottom: 20px;
+        }
+
+        .logo-container img {
+            max-width: 180px;
+        }
+
+        h1 {
+            font-size: 22px;
+            margin-bottom: 30px;
+            color: #1a253c;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #ccd0d5;
+            border-radius: 8px;
+            font-size: 18px;
+            box-sizing: border-box;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .result-card {
+            background-color: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .result-card .label {
+            font-size: 14px;
+            color: #657786;
+            margin-bottom: 8px;
+        }
+
+        .result-card .value {
+            font-size: 22px;
+            font-weight: bold;
+            color: #1a253c;
+        }
+
+        #bonusResult .value {
+            color: #2f855a;
+        }
+
+        #discountResult .value {
+            color: #c53030;
+        }
+    </style>
+</head>
+<body>
+
+<div class="verifier-container">
+
+    <div class="logo-container">
+        <img src="https://setuptecnologia.com.br/wp-content/uploads/elementor/thumbs/logo_setup-qzezn9i5idblppgmhvno0kn9is05zyuu0k7oiqtb7k.png"
+             alt="Logo Setup Tecnologia">
+    </div>
+
+    <h1>Verificador Rápido de Bônus</h1>
+
+    <div class="form-group">
+        <label for="productSelect">Selecione o Produto</label>
+        <select id="productSelect">
+            <option value="acessorias">Acessorias</option>
+            <option value="sittax">Sittax</option>
+            <option value="openix">Openix</option>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="mrrLostInput">MRR Perdido (R$)</label>
+        <input type="number" id="mrrLostInput" placeholder="Ex: 1200">
+    </div>
+
+    <div class="results-grid">
+        <div class="result-card" id="percentageResult">
+            <div class="label">% da Meta Atingida</div>
+            <div class="value">0%</div>
+        </div>
+
+        <div class="result-card" id="statusResult">
+            <div class="label">Zona</div>
+            <div class="value">-</div>
+        </div>
+
+        <div class="result-card" id="discountResult">
+            <div class="label">Desconto no Bônus</div>
+            <div class="value">R$ 0,00</div>
+        </div>
+
+        <div class="result-card" id="bonusResult">
+            <div class="label">Bônus Final</div>
+            <div class="value">R$ 400,00</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const productSelect = document.getElementById('productSelect');
+    const mrrLostInput = document.getElementById('mrrLostInput');
+
+    const percentageValue = document.querySelector('#percentageResult .value');
+    const statusValue = document.querySelector('#statusResult .value');
+    const discountValue = document.querySelector('#discountResult .value');
+    const bonusValue = document.querySelector('#bonusResult .value');
+
+    const baseBonus = 400;
+
+    // Metas de perda por produto
+    const productGoals = {
+        acessorias: 24422.40,
+        sittax: 15499.20,
+        openix: 8078.40
+    };
+
+    function formatCurrency(value) {
+        return value.toLocaleString('pt-BR', {
+            style: 'currency',
+            currency: 'BRL'
+        });
+    }
+
+    function verifyPerformance() {
+        const product = productSelect.value;
+        const goal = productGoals[product];
+        const lost = parseFloat(mrrLostInput.value) || 0;
+
+        const percentage = goal > 0 ? lost / goal : 0;
+        const percentageDisplay = percentage * 100;
+
+        let status = '';
+        let discount = 0;
+        let finalBonus = baseBonus;
+
+        if (percentage <= 0.5) {
+            status = 'Zona Segura';
+            discount = 0;
+            finalBonus = 400;
+        } else if (percentage > 0.5 && percentage <= 0.75) {
+            status = 'Atenção (meio)';
+            discount = 100;
+            finalBonus = 300;
+        } else if (percentage > 0.75 && percentage <= 1.0) {
+            status = 'Atenção (limite)';
+            discount = 200;
+            finalBonus = 200;
+        } else if (percentage > 1.0 && percentage <= 1.25) {
+            status = 'Crítica (meio)';
+            discount = 300;
+            finalBonus = 100;
+        } else {
+            status = 'Crítica (limite)';
+            discount = 400;
+            finalBonus = 0;
+        }
+
+        percentageValue.textContent = `${percentageDisplay.toFixed(1)}%`;
+        statusValue.textContent = status;
+        discountValue.textContent = formatCurrency(discount);
+        bonusValue.textContent = formatCurrency(finalBonus);
+    }
+
+    productSelect.addEventListener('change', verifyPerformance);
+    mrrLostInput.addEventListener('input', verifyPerformance);
+
+    document.addEventListener('DOMContentLoaded', verifyPerformance);
+</script>
+
+</body>
+</html>
